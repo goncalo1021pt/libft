@@ -27,17 +27,21 @@ CC = cc
 
 OBJS = $(SRCS:.c=.o)
 
-BONUS_OBJS	= ${LST:.c=.o}
+BONUS_OBJS = $(LST:.c=.o)
 
-$(NAME):
-	$(CC) -c $(CFLAGS) $(SRCS)
+all: $(NAME)
+
+$(NAME): $(OBJS) 
 	$(COMPRESS) $(NAME) $(OBJS)
 
-bonus:
-	$(CC) -c $(CFLAGS) $(LST)
+bonus: $(BONUS_OBJS) $(NAME)
 	$(COMPRESS) $(NAME) $(BONUS_OBJS)
 
-all: $(NAME) bonus
+$(OBJS):
+	@$(CC) -c $(CFLAGS) $(SRCS)
+
+$(BONUS_OBJS):
+	@$(CC) -c $(CFLAGS) $(LST)
 
 clean:
 	$(RM) $(OBJS) $(BONUS_OBJS)
