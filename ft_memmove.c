@@ -6,7 +6,7 @@
 /*   By: gfontao- <gfontao-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/09/27 14:01:49 by gfontao-          #+#    #+#             */
-/*   Updated: 2023/09/30 20:17:31 by gfontao-         ###   ########.fr       */
+/*   Updated: 2023/10/13 17:35:40 by gfontao-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,13 +42,3 @@ void	*ft_memmove(void *dest, const void *src, size_t n)
 	}
 	return (dest);
 }
-
-/*  #include <stdio.h>
-int	main(void)
-{
-	char c[11] = "test string";
-
-	ft_memmove(c, "hello", 5);
-	printf("%s\n", c);
-	return (0);
-} */
