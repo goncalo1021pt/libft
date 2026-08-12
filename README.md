@@ -23,15 +23,3 @@ make clean    # remove object files
 make fclean   # remove object files and libft.a
 make re       # rebuild from scratch
 ```
-
-## Usage
-
-Link the archive and include the header:
-
-```sh
-cc main.c -L. -lft -I.
-```
-
-```c
-#include "libft.h"
-```
