@@ -60,8 +60,7 @@ static void test_owned_values(void) {
 
 #define KEYS 100
 
-/* Random sets and removals, checking every key after each one. Filling up and emptying again
- * gives many runs of taken slots, also around the end of the table. */
+/* random sets and removals, checking every key after each one, while the map grows and empties */
 static void test_random_operations(void) {
 	t_map m = ft_map_new(NULL);
 	char keys[KEYS][8];
@@ -92,6 +91,31 @@ static void test_random_operations(void) {
 			break;
 	}
 	ft_map_free(&m);
+}
+
+/* Removes the keys of a small table one by one, checking that the others can still be found.
+ * Being as full as it gets, its runs of taken slots often continue from the last slot to the
+ * first. 300 sets of keys give plenty of different layouts. */
+static void test_remove_from_full_tables(void) {
+	int value;
+
+	for (int round = 0; round < 300; round++) {
+		t_map m = ft_map_new(NULL);
+		char keys[12][16];
+		bool ok = true;
+
+		for (int i = 0; i < 12; i++) {
+			snprintf(keys[i], sizeof(keys[i]), "%d-%d", round, i);
+			ok = ok && ft_map_set(&m, keys[i], &value);
+		}
+		for (int i = 0; i < 12; i++) {
+			ok = ok && ft_map_remove(&m, keys[i]);
+			for (int j = 0; j < 12; j++)
+				ok = ok && ft_map_has(&m, keys[j]) == (j > i);
+		}
+		CHECK(ok && m.len == 0);
+		ft_map_free(&m);
+	}
 }
 
 static void test_next(void) {
@@ -152,6 +176,7 @@ int main(void) {
 	RUN(test_set_get_remove);
 	RUN(test_owned_values);
 	RUN(test_random_operations);
+	RUN(test_remove_from_full_tables);
 	RUN(test_next);
 	RUN(test_failures_change_nothing);
 	return test_report("map");
