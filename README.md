@@ -8,18 +8,33 @@ A reimplementation of a selection of the C standard library, plus additional
 memory, string and linked-list helpers. No external libraries: everything here
 is written from first principles against the raw system calls.
 
+The version that was graded is tagged
+[`42-submission`](https://github.com/goncalo1021pt/libft/tree/42-submission). Since then the
+library has kept growing and no longer follows the 42 norm.
+
 ## Contents
 
-- **libc functions** — `ft_strlen`, `ft_memcpy`, `ft_atoi`, `ft_itoa`, `ft_split`, and friends
-- **Additional utilities** — string manipulation helpers not present in libc
-- **Bonus: linked lists** — a singly linked list API (`ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ...)
+| Directory | What's in it |
+|---|---|
+| `srcs/ctype` | character classes and case: `ft_isalpha`, `ft_toupper`, ... |
+| `srcs/memory` | raw memory: `ft_memcpy`, `ft_memmove`, `ft_calloc`, ... |
+| `srcs/string` | strings: `ft_strlen`, `ft_strjoin`, `ft_split`, ... |
+| `srcs/number` | conversions: `ft_atoi`, `ft_itoa` |
+| `srcs/output` | writing to a file descriptor: `ft_putstr_fd`, `ft_putnbr_fd`, ... |
+| `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
 
-## Build
+## Use
 
 ```sh
 make          # produces libft.a
-make bonus    # includes the linked-list functions
 make clean    # remove object files
 make fclean   # remove object files and libft.a
 make re       # rebuild from scratch
+make help     # every target, including tests and linting
 ```
+
+```sh
+cc -I libft/includes main.c libft/libft.a
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and the pull request workflow.
