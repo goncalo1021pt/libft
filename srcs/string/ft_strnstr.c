@@ -2,14 +2,14 @@
 
 // This function searches n bytes of the str for the string to find
 // It returns a pointer to the found string or null if there wasn't 1
-char *ft_strnstr(char *str, const char *to_find, size_t len) {
+char *ft_strnstr(const char *str, const char *to_find, size_t len) {
 	size_t ctd;
 	size_t ctd2;
 
 	ctd = 0;
 	ctd2 = 0;
 	if (*to_find == '\0')
-		return str;
+		return (char *)str;
 	while (str[ctd] && ctd < len) {
 		if (str[ctd] == to_find[ctd2]) {
 			while (to_find[ctd2] && (ctd + ctd2) < len) {
@@ -18,10 +18,10 @@ char *ft_strnstr(char *str, const char *to_find, size_t len) {
 				ctd2++;
 			}
 			if (ctd2 == ft_strlen(to_find))
-				return str + ctd;
+				return (char *)str + ctd;
 			ctd2 = 0;
 		}
 		ctd++;
 	}
-	return 0;
+	return NULL;
 }

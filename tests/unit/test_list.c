@@ -35,6 +35,26 @@ static void test_build_and_clear(void) {
 	CHECK_INT(g_deleted, 3);
 }
 
+static char g_visited[8];
+
+static void remember(void *content) {
+	ft_strlcat(g_visited, content, sizeof(g_visited));
+}
+
+static void test_iter_goes_forward(void) {
+	t_list *list = make_list();
+
+	g_visited[0] = '\0';
+	ft_lstiter(list, remember);
+	CHECK_STR(g_visited, "abc");
+	ft_lstclear(&list, delete_content);
+}
+
+static void test_add_back_null_list(void) {
+	ft_lstadd_back(NULL, NULL);
+	CHECK(true);
+}
+
 static void test_empty(void) {
 	t_list *list = NULL;
 
@@ -71,6 +91,8 @@ static void test_map(void) {
 
 int main(void) {
 	RUN(test_build_and_clear);
+	RUN(test_iter_goes_forward);
+	RUN(test_add_back_null_list);
 	RUN(test_empty);
 	RUN(test_delone);
 	RUN(test_map);

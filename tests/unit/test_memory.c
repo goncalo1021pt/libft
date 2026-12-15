@@ -59,6 +59,45 @@ static void test_memcmp(void) {
 	CHECK_INT(ft_memcmp("abc", "xyz", 0), 0);
 }
 
+static void test_memccpy(void) {
+	const int stops[] = {'c', 'z', 0, 0xff, 'c' + 256};
+	const char src[] = "abc\xff"
+	                   "def";
+
+	for (size_t i = 0; i < sizeof(stops) / sizeof(*stops); i++) {
+		for (size_t n = 0; n <= sizeof(src); n++) {
+			char a[sizeof(src)] = {0};
+			char b[sizeof(src)] = {0};
+			char *end_a = ft_memccpy(a, src, stops[i], n);
+			char *end_b = memccpy(b, src, stops[i], n);
+
+			CHECK_INT(end_a ? end_a - a : -1, end_b ? end_b - b : -1);
+			CHECK_MEM(a, b, sizeof(a));
+		}
+	}
+}
+
+static void test_realloc(void) {
+	char *p = ft_realloc(NULL, 0, 4);
+
+	ft_memcpy(p, "abc", 4);
+	p = ft_realloc(p, 4, 64);
+	CHECK_STR(p, "abc");
+	p = ft_realloc(p, 64, 2);
+	CHECK_MEM(p, "ab", 2);
+	malloc_fail_after(0);
+	CHECK(ft_realloc(p, 2, 8) == NULL);
+	CHECK_MEM(p, "ab", 2);
+	CHECK(ft_realloc(p, 2, 0) == NULL);
+}
+
+static void test_calloc_overflow(void) {
+	void *p = ft_calloc(SIZE_MAX / 2 + 2, 2);
+
+	CHECK(p == NULL);
+	free(p);
+}
+
 static void test_calloc(void) {
 	const char zeros[40] = {0};
 	char *p = ft_calloc(10, 4);
@@ -76,6 +115,9 @@ int main(void) {
 	RUN(test_memmove_overlaps);
 	RUN(test_memchr);
 	RUN(test_memcmp);
+	RUN(test_memccpy);
+	RUN(test_realloc);
 	RUN(test_calloc);
+	RUN(test_calloc_overflow);
 	return test_report("memory");
 }

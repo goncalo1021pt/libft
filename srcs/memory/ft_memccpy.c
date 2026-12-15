@@ -1,22 +1,15 @@
 #include "libft.h"
 
-// This functions copies n bytes from src into dest
-// Stops after finding c
-// It returns a pointer to n the start of dest
+// Copies bytes from src into dest, stopping after the first c or after n bytes
+// It returns a pointer to the byte after c in dest, or NULL if c wasn't found
 void *ft_memccpy(void *dest, const void *src, int c, size_t n) {
-	unsigned char *mem;
-	const unsigned char *old;
-	size_t ctd;
+	unsigned char *mem = dest;
+	const unsigned char *old = src;
 
-	ctd = 0;
-	mem = dest;
-	old = src;
-	while (ctd < n) {
-		*mem = old[ctd];
-		if (old[ctd] == c)
-			return mem;
-		mem++;
-		ctd++;
+	for (size_t i = 0; i < n; i++) {
+		mem[i] = old[i];
+		if (old[i] == (unsigned char)c)
+			return mem + i + 1;
 	}
 	return NULL;
 }

@@ -1,13 +1,14 @@
 #include "libft.h"
 
-// This function duplicates a string and returns the duplicate
+// Duplicates a string. It returns NULL if s is NULL or malloc fails
 char *ft_strdup(const char *s) {
+	size_t size = ft_strlen(s) + 1;
 	char *duplicate;
 
-	duplicate = malloc(sizeof(char) * (ft_strlen(s) + 1));
-	if (duplicate == NULL) {
+	if (s == NULL)
 		return NULL;
-	}
-	ft_memcpy(duplicate, s, ft_strlen(s) + 1);
-	return duplicate;
+	duplicate = malloc(size);
+	if (duplicate == NULL)
+		return NULL;
+	return ft_memcpy(duplicate, s, size);
 }
