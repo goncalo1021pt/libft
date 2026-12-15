@@ -1,47 +1,77 @@
 #ifndef LIBFT_H
 #define LIBFT_H
 
-#include <stdlib.h>
-#include <unistd.h>
-#include <stdio.h>
 #include <limits.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <unistd.h>
 
-int ft_atoi(const char *nptr);
-void ft_bzero(void *str, size_t n);
-void *ft_calloc(size_t nmemb, size_t size);
+/* ctype */
 int ft_isalnum(int c);
 int ft_isalpha(int c);
 int ft_isascii(int c);
 int ft_isdigit(int c);
+int ft_islower(int c);
 int ft_isprint(int c);
-char *ft_itoa(int n);
+int ft_isupper(int c);
+int ft_tolower(int c);
+int ft_toupper(int c);
+
+/* memory */
+void ft_bzero(void *str, size_t n);
+void *ft_calloc(size_t nmemb, size_t size);
 void *ft_memccpy(void *dest, const void *src, int c, size_t n);
 void *ft_memchr(const void *str, int c, size_t n);
 int ft_memcmp(const void *s1, const void *s2, size_t n);
 void *ft_memcpy(void *dest, const void *src, size_t n);
 void *ft_memmove(void *dest, const void *src, size_t n);
 void *ft_memset(void *str, int c, size_t n);
-void ft_putchar_fd(char c, int fd);
-void ft_putendl_fd(char *s, int fd);
-void ft_putnbr_fd(int n, int fd);
-void ft_putstr_fd(char *s, int fd);
+void *ft_realloc(void *ptr, size_t old_size, size_t new_size);
+
+/* string */
+void ft_free_split(char **split);
 char **ft_split(char const *s, char c);
 char *ft_strchr(const char *s, int c);
+int ft_strcmp(const char *s1, const char *s2);
+char *ft_strcpy(char *dest, const char *src);
 char *ft_strdup(const char *s);
 void ft_striteri(char *s, void (*f)(unsigned int, char *));
 char *ft_strjoin(char const *s1, char const *s2);
-unsigned int ft_strlcat(char *dest, char *src, unsigned int size);
+size_t ft_strlcat(char *dest, const char *src, size_t size);
 size_t ft_strlcpy(char *dest, const char *src, size_t size);
 size_t ft_strlen(const char *str);
 char *ft_strmapi(char const *s, char (*f)(unsigned int, char));
+char *ft_strncat(char *dest, const char *src, size_t n);
 int ft_strncmp(const char *s1, const char *s2, size_t n);
-char *ft_strnstr(char *str, const char *to_find, size_t len);
+char *ft_strncpy(char *dest, const char *src, size_t n);
+char *ft_strnstr(const char *str, const char *to_find, size_t len);
 char *ft_strrchr(const char *s, int c);
+size_t ft_strspn(const char *s, const char *accept);
 char *ft_strtrim(char const *s1, char const *set);
 char *ft_substr(char const *s, unsigned int start, size_t len);
-int ft_tolower(int c);
-int ft_toupper(int c);
 
+/* number */
+int ft_atoi(const char *nptr);
+long ft_atoi_long(const char *nptr);
+bool ft_is_valid_decimal(const char *str);
+char *ft_itoa(int n);
+
+/* output: these return the number of bytes written, or -1 if a write failed */
+int ft_putchar_fd(char c, int fd);
+int ft_putendl_fd(const char *s, int fd);
+int ft_putlnbr_fd(long n, int fd);
+int ft_putnbr_fd(int n, int fd);
+int ft_putstr_fd(const char *s, int fd);
+ssize_t ft_write_all(int fd, const void *buf, size_t len);
+
+/* file */
+char *get_next_line(int fd);
+
+/* list */
 typedef struct s_list {
 	void *content;
 	struct s_list *next;

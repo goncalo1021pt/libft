@@ -9,6 +9,8 @@ static void test_classes_match_libc(void) {
 		CHECK_INT(!!ft_isdigit(c), !!isdigit(c));
 		CHECK_INT(!!ft_isalnum(c), !!isalnum(c));
 		CHECK_INT(!!ft_isprint(c), !!isprint(c));
+		CHECK_INT(!!ft_isupper(c), !!isupper(c));
+		CHECK_INT(!!ft_islower(c), !!islower(c));
 		CHECK_INT(!!ft_isascii(c), c >= 0 && c <= 127);
 	}
 }

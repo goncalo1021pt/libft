@@ -1,25 +1,19 @@
 #include "libft.h"
 
-// This functions copies n bytes from src into dest
-// It takes care of overlaping memory
-// It returns a pointer to n the start of dest
+// Copies n bytes from src into dest, which are allowed to overlap
+// It returns dest
 void *ft_memmove(void *dest, const void *src, size_t n) {
-	int ctd;
+	unsigned char *to = dest;
+	const unsigned char *from = src;
 
-	ctd = 0;
-	if (src == NULL && dest == NULL)
-		return NULL;
-	if ((size_t)dest - (size_t)src < n) {
-		ctd = (int)n - 1;
-		while (ctd >= 0 && ctd < (int)n) {
-			(((unsigned char *)dest)[ctd] = ((unsigned char *)src)[ctd]);
-			ctd--;
-		}
+	if (to == from)
+		return dest;
+	if ((uintptr_t)to - (uintptr_t)from < n) {
+		while (n-- > 0)
+			to[n] = from[n];
 	} else {
-		while (ctd < (int)n) {
-			(((unsigned char *)dest)[ctd] = ((unsigned char *)src)[ctd]);
-			ctd++;
-		}
+		for (size_t i = 0; i < n; i++)
+			to[i] = from[i];
 	}
 	return dest;
 }

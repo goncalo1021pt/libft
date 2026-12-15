@@ -1,66 +1,57 @@
 #include "libft.h"
 
-static int count_word(const char *str, char c) {
-	int ctd;
-	int total;
+static size_t word_len(const char *s, char c) {
+	size_t len = 0;
 
-	ctd = 0;
-	total = 0;
-	while (str[ctd]) {
-		while (str[ctd] && str[ctd] == c)
-			ctd++;
-		if (str[ctd])
-			total++;
-		while (str[ctd] && str[ctd] != c)
-			ctd++;
+	while (s[len] && s[len] != c)
+		len++;
+	return len;
+}
+
+static size_t count_words(const char *s, char c) {
+	size_t count = 0;
+
+	while (*s) {
+		size_t len = word_len(s, c);
+
+		if (len > 0)
+			count++;
+		s += len ? len : 1;
 	}
-	return total;
+	return count;
 }
 
-static char *word_aloc(const char *str, char c) {
-	char *word;
-	int word_len;
-	int ctd;
-
-	ctd = -1;
-	word_len = 0;
-	while (str[word_len] && str[word_len] != c)
-		word_len++;
-	word = (char *)malloc(word_len + 1);
-	if (!word)
-		return NULL;
-	while (++ctd < word_len)
-		word[ctd] = str[ctd];
-	word[ctd] = '\0';
-	return word;
+// Frees what ft_split returned
+void ft_free_split(char **split) {
+	if (!split)
+		return;
+	for (size_t i = 0; split[i]; i++)
+		free(split[i]);
+	free(split);
 }
 
-static void *free_str(char **out, int ctd) {
-	while (ctd >= 0)
-		free(out[ctd--]);
-	free(out);
-	return NULL;
-}
-
+// Returns a NULL-terminated array with the words of s, which are separated by one or more c
 char **ft_split(char const *s, char c) {
 	char **out;
-	int ctd;
+	size_t i = 0;
 
-	ctd = 0;
-	out = (char **)malloc((count_word(s, c) + 1) * sizeof(char *));
+	if (!s)
+		return NULL;
+	// zeroed, so the array is always terminated and can be freed half-way through
+	out = ft_calloc(count_words(s, c) + 1, sizeof(*out));
 	if (!out)
 		return NULL;
 	while (*s) {
-		while (*s && *s == c)
-			s++;
-		if (*s) {
-			out[ctd] = word_aloc(s, c);
-			if (!out[ctd++])
-				return free_str(out, ctd);
+		size_t len = word_len(s, c);
+
+		if (len > 0) {
+			out[i] = ft_substr(s, 0, len);
+			if (!out[i++]) {
+				ft_free_split(out);
+				return NULL;
+			}
 		}
-		while (*s && *s != c)
-			s++;
+		s += len ? len : 1;
 	}
-	out[ctd] = 0;
 	return out;
 }

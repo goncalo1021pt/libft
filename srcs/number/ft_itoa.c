@@ -1,5 +1,4 @@
 #include "libft.h"
-#include <stdio.h>
 
 static int total_len(long int n) {
 	long int aux;

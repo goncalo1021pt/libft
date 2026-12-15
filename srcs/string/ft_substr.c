@@ -1,21 +1,19 @@
 #include "libft.h"
 
+// Returns a copy of at most len characters of s from start, or "" if start is past the end
 char *ft_substr(char const *s, unsigned int start, size_t len) {
-	unsigned int ctd;
+	size_t s_len = ft_strlen(s);
 	char *out;
 
-	if (start >= ft_strlen(s))
+	if (start >= s_len)
 		len = 0;
-	else if (start + len >= ft_strlen(s))
-		len = ft_strlen(s) - start;
-	out = (char *)malloc(len + 1);
+	else if (len > s_len - start)
+		len = s_len - start;
+	out = malloc(len + 1);
 	if (!out)
 		return NULL;
-	ctd = 0;
-	while (ctd < len && len != 0) {
-		out[ctd] = s[start + ctd];
-		ctd++;
-	}
-	out[ctd] = '\0';
+	if (len > 0)
+		ft_memcpy(out, s + start, len);
+	out[len] = '\0';
 	return out;
 }

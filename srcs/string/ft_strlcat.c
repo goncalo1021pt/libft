@@ -1,22 +1,18 @@
 #include "libft.h"
 
-unsigned int ft_strlcat(char *dest, char *src, unsigned int size) {
-	unsigned int ctd;
-	unsigned int sstr;
-	unsigned int sdest;
+// Adds src to dest, a buffer of size bytes, cutting it short if it doesn't fit
+// It returns the length the full string would have had
+size_t ft_strlcat(char *dest, const char *src, size_t size) {
+	size_t src_len = ft_strlen(src);
+	size_t dest_len = 0;
+	size_t i = 0;
 
-	ctd = 0;
-	sdest = ft_strlen(dest);
-	sstr = ft_strlen(src);
-	if (size < 1)
-		return sstr + size;
-	while (src[ctd] && (ctd + sdest) < size - 1) {
-		dest[ctd + sdest] = src[ctd];
-		ctd++;
-	}
-	dest[ctd + sdest] = '\0';
-	if (size < sdest)
-		return sstr + size;
-	else
-		return sdest + sstr;
+	while (dest_len < size && dest[dest_len])
+		dest_len++;
+	if (dest_len == size)
+		return size + src_len;
+	for (; src[i] && dest_len + i < size - 1; i++)
+		dest[dest_len + i] = src[i];
+	dest[dest_len + i] = '\0';
+	return dest_len + src_len;
 }

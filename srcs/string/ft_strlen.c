@@ -1,11 +1,10 @@
 #include "libft.h"
 
-// this functions returns the lenght of the string str
+// The length of NULL is 0
 size_t ft_strlen(const char *str) {
-	size_t ctd;
+	size_t len = 0;
 
-	ctd = 0;
-	while (str[ctd])
-		ctd++;
-	return ctd;
+	while (str && str[len])
+		len++;
+	return len;
 }

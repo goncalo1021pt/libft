@@ -19,8 +19,9 @@ library has kept growing and no longer follows the 42 norm.
 | `srcs/ctype` | character classes and case: `ft_isalpha`, `ft_toupper`, ... |
 | `srcs/memory` | raw memory: `ft_memcpy`, `ft_memmove`, `ft_calloc`, ... |
 | `srcs/string` | strings: `ft_strlen`, `ft_strjoin`, `ft_split`, ... |
-| `srcs/number` | conversions: `ft_atoi`, `ft_itoa` |
+| `srcs/number` | conversions: `ft_atoi`, `ft_atoi_long`, `ft_itoa`, ... |
 | `srcs/output` | writing to a file descriptor: `ft_putstr_fd`, `ft_putnbr_fd`, ... |
+| `srcs/file` | reading: `get_next_line` |
 | `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
 
 ## Use
