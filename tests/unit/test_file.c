@@ -189,6 +189,26 @@ static void test_read_failures_add_nothing(void) {
 	fclose(file);
 }
 
+/* the first chunk fits, growing for the second one fails */
+static void test_read_fails_half_way(void) {
+	char content[9001];
+	FILE *file;
+	t_str out = {0};
+
+	memset(content, 'x', 9000);
+	content[9000] = '\0';
+	file = make_file(content);
+	CHECK(ft_str_append(&out, "before"));
+	malloc_fail_after(1);
+	CHECK(!ft_read_fd(fileno(file), &out));
+	malloc_fail_off();
+	CHECK(lseek(fileno(file), 0, SEEK_CUR) > 0);
+	CHECK_STR(ft_str_cstr(&out), "before");
+	CHECK_INT(out.len, 6);
+	ft_str_free(&out);
+	fclose(file);
+}
+
 int main(void) {
 	RUN(test_lines);
 	RUN(test_long_line);
@@ -199,5 +219,6 @@ int main(void) {
 	RUN(test_reader_pipe);
 	RUN(test_read_whole_file);
 	RUN(test_read_failures_add_nothing);
+	RUN(test_read_fails_half_way);
 	return test_report("file");
 }
