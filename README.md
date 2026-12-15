@@ -21,6 +21,7 @@ library has kept growing and no longer follows the 42 norm.
 | `srcs/string` | strings: `ft_strlen`, `ft_strjoin`, `ft_split`, ... |
 | `srcs/number` | conversions: `ft_atoi`, `ft_atoi_long`, `ft_itoa`, ... |
 | `srcs/output` | writing to a file descriptor: `ft_putstr_fd`, `ft_putnbr_fd`, ... |
+| `srcs/printf` | `ft_printf`, `ft_dprintf`, `ft_snprintf`, `ft_asprintf`, ... (no floats) |
 | `srcs/file` | reading: `get_next_line` |
 | `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
 

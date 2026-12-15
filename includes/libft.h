@@ -2,6 +2,7 @@
 #define LIBFT_H
 
 #include <limits.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -67,6 +68,22 @@ int ft_putlnbr_fd(long n, int fd);
 int ft_putnbr_fd(int n, int fd);
 int ft_putstr_fd(const char *s, int fd);
 ssize_t ft_write_all(int fd, const void *buf, size_t len);
+
+/* printf: no floats. The attribute makes the compiler check the arguments against the format */
+#define FT_PRINTF_LIKE(format_index, args_index)                                                   \
+	__attribute__((__format__(__printf__, format_index, args_index)))
+
+int ft_asprintf(char **str, const char *format, ...) FT_PRINTF_LIKE(2, 3);
+int ft_dprintf(int fd, const char *format, ...) FT_PRINTF_LIKE(2, 3);
+int ft_fprintf(int fd, const char *format, ...) FT_PRINTF_LIKE(2, 3);
+int ft_printf(const char *format, ...) FT_PRINTF_LIKE(1, 2);
+int ft_snprintf(char *str, size_t size, const char *format, ...) FT_PRINTF_LIKE(3, 4);
+int ft_sprintf(char *str, const char *format, ...) FT_PRINTF_LIKE(2, 3);
+int ft_vasprintf(char **str, const char *format, va_list args) FT_PRINTF_LIKE(2, 0);
+int ft_vdprintf(int fd, const char *format, va_list args) FT_PRINTF_LIKE(2, 0);
+int ft_vprintf(const char *format, va_list args) FT_PRINTF_LIKE(1, 0);
+int ft_vsnprintf(char *str, size_t size, const char *format, va_list args) FT_PRINTF_LIKE(3, 0);
+int ft_vsprintf(char *str, const char *format, va_list args) FT_PRINTF_LIKE(2, 0);
 
 /* file */
 char *get_next_line(int fd);

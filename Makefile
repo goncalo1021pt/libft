@@ -17,7 +17,7 @@ SRCS := $(sort $(wildcard srcs/*/*.c))
 TESTS := $(sort $(wildcard tests/unit/test_*.c))
 SUPPORT := $(wildcard tests/support/*.c)
 SOURCES := $(SRCS) $(TESTS) $(SUPPORT)
-FORMAT_FILES := $(SOURCES) $(wildcard includes/*.h tests/support/*.h)
+FORMAT_FILES := $(SOURCES) $(wildcard includes/*.h srcs/*/*.h tests/support/*.h)
 
 # tests replace the library's malloc with one that can be told to fail (tests/support)
 TEST_CPPFLAGS := $(CPPFLAGS) -I tests/support
