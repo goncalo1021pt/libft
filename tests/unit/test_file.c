@@ -1,5 +1,6 @@
 #include "libft.h"
 #include "test.h"
+#include <errno.h>
 #include <string.h>
 
 /* a file with the given content, positioned at the start */
@@ -73,7 +74,6 @@ static void test_errors(void) {
 	close(closed);
 	CHECK(get_next_line(-1) == NULL);
 	CHECK(get_next_line(closed) == NULL);
-	CHECK(get_next_line(100000) == NULL);
 	malloc_fail_after(0);
 	CHECK(get_next_line(fileno(file)) == NULL);
 	malloc_fail_off();
@@ -83,10 +83,121 @@ static void test_errors(void) {
 	fclose(file);
 }
 
+static void test_high_fd(void) {
+	FILE *file = make_file("a\nb");
+	const int fd = dup2(fileno(file), 500);
+
+	for (const char *const *line = (const char *[]){"a\n", "b", NULL}; *line; line++) {
+		char *got = get_next_line(fd);
+
+		CHECK_STR(got, *line);
+		free(got);
+	}
+	CHECK(get_next_line(fd) == NULL);
+	close(fd);
+	fclose(file);
+}
+
+static void test_reader(void) {
+	FILE *file = make_file("one\n\nlast");
+	t_reader reader = ft_reader_new(fileno(file));
+	t_str line = {0};
+
+	CHECK_INT(ft_read_line(&reader, &line), 1);
+	CHECK_STR(ft_str_cstr(&line), "one\n");
+	malloc_fail_after(0); /* the memory of the first line is reused */
+	CHECK_INT(ft_read_line(&reader, &line), 1);
+	CHECK_STR(ft_str_cstr(&line), "\n");
+	CHECK_INT(ft_read_line(&reader, &line), 1);
+	CHECK_STR(ft_str_cstr(&line), "last");
+	malloc_fail_off();
+	CHECK_INT(ft_read_line(&reader, &line), 0);
+	CHECK_STR(ft_str_cstr(&line), "");
+	ft_str_free(&line);
+	reader = ft_reader_new(-1);
+	CHECK_INT(ft_read_line(&reader, &line), -1);
+	fclose(file);
+}
+
+/* a line that arrives in pieces */
+static void test_reader_pipe(void) {
+	int ends[2];
+	t_reader reader;
+	t_str line = {0};
+	char big[4096];
+
+	CHECK_INT(pipe(ends), 0);
+	reader = ft_reader_new(ends[0]);
+	memset(big, 'a', sizeof(big));
+	ft_write_all(ends[1], big, sizeof(big));
+	ft_write_all(ends[1], "b\nc", 3);
+	CHECK_INT(ft_read_line(&reader, &line), 1);
+	CHECK_INT(line.len, 4098);
+	CHECK_STR(ft_str_cstr(&line) + 4096, "b\n");
+	close(ends[1]);
+	CHECK_INT(ft_read_line(&reader, &line), 1);
+	CHECK_STR(ft_str_cstr(&line), "c");
+	CHECK_INT(ft_read_line(&reader, &line), 0);
+	close(ends[0]);
+	ft_str_free(&line);
+}
+
+static void test_read_whole_file(void) {
+	char path[] = "/tmp/libft_test_XXXXXX";
+	const int fd = mkstemp(path);
+	char *content = malloc(10001);
+	t_str out = {0};
+
+	memset(content, 'x', 10000);
+	content[5000] = '\0';
+	content[10000] = '\0';
+	ft_write_all(fd, content, 10000);
+	CHECK(ft_str_append(&out, "> "));
+	CHECK(ft_read_file(path, &out));
+	CHECK_INT(out.len, 10002);
+	CHECK_MEM(out.data, "> ", 2);
+	CHECK_MEM(out.data + 2, content, 10001);
+	ft_str_free(&out);
+	close(fd);
+	unlink(path);
+	free(content);
+	CHECK(ft_read_file("/dev/null", &out));
+	CHECK_STR(ft_str_cstr(&out), "");
+	ft_str_free(&out);
+}
+
+static void test_read_failures_add_nothing(void) {
+	FILE *file = make_file("text");
+	t_str out = {0};
+
+	CHECK(ft_str_append(&out, "before"));
+	CHECK(!ft_read_file("/does/not/exist", &out));
+	CHECK_INT(errno, ENOENT);
+	CHECK(!ft_read_file("/tmp", &out));
+	CHECK_INT(errno, EISDIR);
+	CHECK_STR(ft_str_cstr(&out), "before");
+	/* start again without the room that those left */
+	ft_str_free(&out);
+	CHECK(ft_str_append(&out, "before"));
+	/* a leftover EINTR must not be taken for an interrupted read */
+	errno = EINTR;
+	malloc_fail_after(0);
+	CHECK(!ft_read_fd(fileno(file), &out));
+	malloc_fail_off();
+	CHECK_STR(ft_str_cstr(&out), "before");
+	ft_str_free(&out);
+	fclose(file);
+}
+
 int main(void) {
 	RUN(test_lines);
 	RUN(test_long_line);
 	RUN(test_two_files_interleaved);
 	RUN(test_errors);
+	RUN(test_high_fd);
+	RUN(test_reader);
+	RUN(test_reader_pipe);
+	RUN(test_read_whole_file);
+	RUN(test_read_failures_add_nothing);
 	return test_report("file");
 }

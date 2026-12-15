@@ -99,8 +99,32 @@ int ft_vprintf(const char *format, va_list args) FT_PRINTF_LIKE(1, 0);
 int ft_vsnprintf(char *str, size_t size, const char *format, va_list args) FT_PRINTF_LIKE(3, 0);
 int ft_vsprintf(char *str, const char *format, va_list args) FT_PRINTF_LIKE(2, 0);
 
-/* file */
+/* file: see also t_reader, below */
+/* Only for files read to the end: otherwise what was left is leaked, and returned as part of the
+ * next file that gets the same fd */
 char *get_next_line(int fd);
+
+/* utf8
+ *
+ * Positions and lengths are in bytes, widths in terminal columns. Bytes that aren't valid UTF-8
+ * count as characters one column wide. */
+#define FT_UTF8_INVALID    (-1)
+#define FT_UTF8_INCOMPLETE (-2)
+
+/* Reads the first character of `s`. Returns its size in bytes, from 1 to 4, FT_UTF8_INVALID, or
+ * FT_UTF8_INCOMPLETE if it's fine so far but needs more bytes */
+int ft_utf8_decode(const char *s, size_t len, uint32_t *code);
+/* Returns the size in bytes, or 0 if `code` isn't a valid character. Adds no terminator */
+int ft_utf8_encode(uint32_t code, char out[4]);
+/* 0 for accents and others that join the character before, 2 for wide ones like Chinese and most
+ * emoji, -1 for control characters and 1 for the rest */
+int ft_utf8_width(uint32_t code);
+/* Where the next or previous character starts, to move a cursor. An accent written as a separate
+ * character goes together with its letter */
+size_t ft_utf8_next(const char *s, size_t len, size_t at);
+size_t ft_utf8_prev(const char *s, size_t len, size_t at);
+/* control characters count as 0 */
+size_t ft_utf8_strwidth(const char *s, size_t len);
 
 /* list */
 typedef struct s_list {
@@ -151,6 +175,31 @@ char *ft_str_take(t_str *str);
 /* empties the string but keeps its memory, to fill it again */
 void ft_str_clear(t_str *str);
 void ft_str_free(t_str *str);
+
+/* reading files into a t_str
+ *
+ *     t_reader reader = ft_reader_new(fd);
+ *     t_str line = {0};
+ *     while (ft_read_line(&reader, &line) == 1)
+ *         ...
+ *     ft_str_free(&line);
+ *
+ * A reader holds what it read but didn't return yet, so use only one per file. It needs no
+ * freeing and doesn't close `fd`. */
+typedef struct s_reader {
+	int fd;
+	size_t start;
+	size_t len;
+	char buf[4096];
+} t_reader;
+
+t_reader ft_reader_new(int fd);
+/* Replaces `line` with the next one, newline included if it has it. Returns 1, 0 at the end of
+ * the file or -1 on error */
+int ft_read_line(t_reader *reader, t_str *line);
+/* These add everything to the end of `out`. If they fail they return false and add nothing */
+bool ft_read_fd(int fd, t_str *out);
+bool ft_read_file(const char *path, t_str *out);
 
 /* vec: an array of any type that grows
  *
