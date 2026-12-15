@@ -8,6 +8,9 @@ BUILD := build/$(CC)
 
 CFLAGS ?= -O2 -g
 WFLAGS := -std=gnu11 -Wall -Wextra -Werror -Wshadow -Wpedantic -Wstrict-prototypes
+# the ft_put*_fd functions return void, so they have nobody to report a failed write to;
+# remove this once they return a status
+WFLAGS += -Wno-unused-result
 CPPFLAGS := -I includes -MMD -MP
 SFLAGS := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 VFLAGS := --quiet --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all \
