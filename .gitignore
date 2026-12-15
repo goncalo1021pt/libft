@@ -1,10 +1,12 @@
 # build artifacts
+build/
 *.o
 *.a
 *.d
 *.gch
-objs/
-objs_bonus/
+
+# tools installed by `make install`
+.venv/
 
 # editor / OS cruft
 .vscode/
