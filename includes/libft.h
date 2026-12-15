@@ -185,4 +185,68 @@ void ft_vec_sort(t_vec *vec, int (*compare)(const void *, const void *));
 void ft_vec_clear(t_vec *vec);
 void ft_vec_free(t_vec *vec);
 
+/* map: finds values by a string key
+ *
+ *     t_map m = ft_map_new(free);
+ *     if (!ft_map_set(&m, "HOME", ft_strdup("/root")))
+ *         ...
+ *     printf("%s\n", (char *)ft_map_get(&m, "HOME"));
+ *     ft_map_free(&m);
+ *
+ * Keys are copied, values aren't. If `free_value` isn't NULL the map owns the values: it frees
+ * them when they're replaced or removed, and with the map. */
+typedef struct s_map_entry {
+	char *key;
+	void *value;
+	uint64_t hash;
+} t_map_entry;
+
+typedef struct s_map {
+	t_map_entry *entries;
+	size_t len;
+	size_t cap;
+	void (*free_value)(void *);
+} t_map;
+
+t_map ft_map_new(void (*free_value)(void *));
+/* adds the key or replaces its value. False if there isn't enough memory: then nothing changes
+ * and `value` still belongs to the caller */
+bool ft_map_set(t_map *map, const char *key, void *value);
+/* NULL if the key isn't there. Use ft_map_has if NULL is also one of your values */
+void *ft_map_get(const t_map *map, const char *key);
+bool ft_map_has(const t_map *map, const char *key);
+/* false if the key wasn't there */
+bool ft_map_remove(t_map *map, const char *key);
+/* Goes through the map, in no particular order. Don't add or remove keys meanwhile
+ *
+ *     size_t position = 0;
+ *     while (ft_map_next(&m, &position, &key, &value))
+ *         ... */
+bool ft_map_next(const t_map *map, size_t *position, const char **key, void **value);
+void ft_map_free(t_map *map);
+
+/* dlist: a doubly linked list. Start from {0}, and walk it with first/next or last/prev
+ *
+ * The functions that add return the new node, or NULL if there isn't enough memory. */
+typedef struct s_dnode {
+	void *content;
+	struct s_dnode *prev;
+	struct s_dnode *next;
+} t_dnode;
+
+typedef struct s_dlist {
+	t_dnode *first;
+	t_dnode *last;
+	size_t len;
+} t_dlist;
+
+t_dnode *ft_dlist_push_front(t_dlist *list, void *content);
+t_dnode *ft_dlist_push_back(t_dlist *list, void *content);
+/* at the end if `next` is NULL */
+t_dnode *ft_dlist_insert_before(t_dlist *list, t_dnode *next, void *content);
+/* frees the node and returns its content. `node` has to be in this list, or NULL */
+void *ft_dlist_remove(t_dlist *list, t_dnode *node);
+/* `del` frees each content, or is NULL to leave them alone. The list can be used again */
+void ft_dlist_free(t_dlist *list, void (*del)(void *));
+
 #endif
