@@ -1,6 +1,7 @@
 #include "libft.h"
 #include "test.h"
 #include <string.h>
+#include <strings.h>
 
 static int sign(int n) {
 	return (n > 0) - (n < 0);
@@ -175,6 +176,103 @@ static void test_map_and_iterate(void) {
 	CHECK_STR(s, "abcd");
 }
 
+/* every pair of these strings, compared with libc */
+static void test_search_functions_match_libc(void) {
+	const char *words[] = {"",    "a",   "b",      "ab", "ba", "aab", "aaab",  "abc",  "ABC",
+	                       "AbD", "cab", "abcabc", "[",  "{",  "@`",  "\xc9z", "\xe9", "a b,c"};
+	const size_t count = sizeof(words) / sizeof(*words);
+
+	for (size_t i = 0; i < count; i++) {
+		for (size_t j = 0; j < count; j++) {
+			const char *a = words[i];
+			const char *b = words[j];
+
+			CHECK(ft_strstr(a, b) == strstr(a, b));
+			CHECK(ft_strpbrk(a, b) == strpbrk(a, b));
+			CHECK_INT(ft_strcspn(a, b), strcspn(a, b));
+			CHECK_INT(ft_strspn(a, b), strspn(a, b));
+			CHECK_INT(sign(ft_strcasecmp(a, b)), sign(strcasecmp(a, b)));
+			for (size_t n = 0; n < 5; n++)
+				CHECK_INT(sign(ft_strncasecmp(a, b, n)), sign(strncasecmp(a, b, n)));
+		}
+	}
+}
+
+static void test_strnlen_strndup(void) {
+	char *raw = malloc(3);
+
+	memcpy(raw, "abc", 3);
+	CHECK_INT(ft_strnlen(raw, 3), 3);
+	CHECK_INT(ft_strnlen("ab", 10), 2);
+	CHECK_INT(ft_strnlen("ab", 0), 0);
+	CHECK_OWNED(ft_strndup(raw, 3), "abc");
+	CHECK_OWNED(ft_strndup(raw, 0), "");
+	CHECK_OWNED(ft_strndup("ab", SIZE_MAX), "ab");
+	free(raw);
+	malloc_fail_after(0);
+	CHECK(ft_strndup("ab", 2) == NULL);
+}
+
+static void test_strtok_r(void) {
+	const char *inputs[] = {"", ",", "a", "a,b", ",,a, b;;c,", "no delimiters", " a"};
+
+	for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); i++) {
+		char a[32], b[32];
+		char *save_a, *save_b, *token;
+
+		strcpy(a, inputs[i]);
+		strcpy(b, inputs[i]);
+		token = strtok_r(b, ",; ", &save_b);
+		CHECK_STR(ft_strtok_r(a, ",; ", &save_a), token);
+		/* and keeps returning NULL once it's done */
+		for (int calls = 0; calls < 5; calls++) {
+			token = strtok_r(NULL, ",; ", &save_b);
+			CHECK_STR(ft_strtok_r(NULL, ",; ", &save_a), token);
+		}
+	}
+}
+
+static void test_starts_and_ends_with(void) {
+	CHECK(ft_str_starts_with("hello", "he"));
+	CHECK(ft_str_starts_with("hello", ""));
+	CHECK(ft_str_starts_with("hello", "hello"));
+	CHECK(!ft_str_starts_with("hello", "hello!"));
+	CHECK(!ft_str_starts_with("hello", "el"));
+	CHECK(ft_str_ends_with("hello", "lo"));
+	CHECK(ft_str_ends_with("hello", ""));
+	CHECK(ft_str_ends_with("hello", "hello"));
+	CHECK(!ft_str_ends_with("hello", "!hello"));
+	CHECK(!ft_str_ends_with("hello", "ll"));
+}
+
+static void test_strreplace(void) {
+	CHECK_OWNED(ft_strreplace("a-b-c", "-", "+"), "a+b+c");
+	CHECK_OWNED(ft_strreplace("a-b-c", "-", ""), "abc");
+	CHECK_OWNED(ft_strreplace("a-b-c", "-", " and "), "a and b and c");
+	CHECK_OWNED(ft_strreplace("--", "-", "--"), "----");
+	CHECK_OWNED(ft_strreplace("aaa", "aa", "b"), "ba");
+	CHECK_OWNED(ft_strreplace("abc", "x", "y"), "abc");
+	CHECK_OWNED(ft_strreplace("abc", "", "y"), "abc");
+	CHECK_OWNED(ft_strreplace("", "a", "b"), "");
+	CHECK_OWNED(ft_strreplace("abc", "abc", ""), "");
+	malloc_fail_after(0);
+	CHECK(ft_strreplace("abc", "b", "x") == NULL);
+}
+
+static void test_strjoin_all(void) {
+	char *words[] = {"one", "", "three", NULL};
+	char **split = ft_split("a b c", ' ');
+
+	CHECK_OWNED(ft_strjoin_all(words, ", "), "one, , three");
+	CHECK_OWNED(ft_strjoin_all(words, ""), "onethree");
+	CHECK_OWNED(ft_strjoin_all(words + 2, ", "), "three");
+	CHECK_OWNED(ft_strjoin_all(words + 3, ", "), "");
+	CHECK_OWNED(ft_strjoin_all(split, "/"), "a/b/c");
+	ft_free_split(split);
+	malloc_fail_after(0);
+	CHECK(ft_strjoin_all(words, ", ") == NULL);
+}
+
 int main(void) {
 	RUN(test_strlen);
 	RUN(test_search);
@@ -190,5 +288,11 @@ int main(void) {
 	RUN(test_substr_strtrim);
 	RUN(test_split);
 	RUN(test_map_and_iterate);
+	RUN(test_search_functions_match_libc);
+	RUN(test_strnlen_strndup);
+	RUN(test_strtok_r);
+	RUN(test_starts_and_ends_with);
+	RUN(test_strreplace);
+	RUN(test_strjoin_all);
 	return test_report("string");
 }
