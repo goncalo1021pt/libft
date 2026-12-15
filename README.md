@@ -25,7 +25,7 @@ library has kept growing and no longer follows the 42 norm.
 | `srcs/utf8` | decoding, encoding, width on screen, moving by character |
 | `srcs/file` | reading by line or whole files: `get_next_line`, `ft_read_line`, `ft_read_file` |
 | `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
-| `srcs/containers` | `t_str`, text that grows, and `t_vec`, an array of any type that grows |
+| `srcs/containers` | `t_str` (growing text), `t_vec` (growing array), `t_map` (hash map), `t_dlist` (doubly linked list) |
 
 ## Use
 

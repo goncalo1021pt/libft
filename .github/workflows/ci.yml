@@ -17,6 +17,8 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
+    # a test stuck in a loop would otherwise run for 6 hours
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
