@@ -118,4 +118,71 @@ t_list *ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *));
 t_list *ft_lstnew(void *content);
 int ft_lstsize(t_list *lst);
 
+/* str: text that grows
+ *
+ *     t_str s = {0};
+ *     if (!ft_str_append(&s, "hello") || !ft_str_appendf(&s, " %d", 42))
+ *         ...
+ *     ft_str_free(&s);
+ *
+ * The functions that return bool return false, and leave the string as it was, if there isn't
+ * enough memory. `data` is always terminated, but NULL while nothing was added: use ft_str_cstr
+ * to read it. It may move whenever the string grows, so don't keep pointers to it. */
+typedef struct s_str {
+	char *data;
+	size_t len;
+	size_t cap;
+} t_str;
+
+bool ft_str_append(t_str *str, const char *text);
+bool ft_str_append_char(t_str *str, char c);
+bool ft_str_append_n(t_str *str, const char *bytes, size_t n);
+bool ft_str_appendf(t_str *str, const char *format, ...) FT_PRINTF_LIKE(2, 3);
+bool ft_str_vappendf(t_str *str, const char *format, va_list args) FT_PRINTF_LIKE(2, 0);
+/* also false if `at` is past the end */
+bool ft_str_insert(t_str *str, size_t at, const char *bytes, size_t n);
+/* removes up to `n` bytes, stopping at the end */
+void ft_str_remove(t_str *str, size_t at, size_t n);
+/* makes room for `len` bytes in total, so that adding them can't fail */
+bool ft_str_reserve(t_str *str, size_t len);
+const char *ft_str_cstr(const t_str *str);
+/* hands the text over to the caller, who frees it, and leaves the string empty */
+char *ft_str_take(t_str *str);
+/* empties the string but keeps its memory, to fill it again */
+void ft_str_clear(t_str *str);
+void ft_str_free(t_str *str);
+
+/* vec: an array of any type that grows
+ *
+ *     t_vec v = ft_vec_new(sizeof(int));
+ *     int n = 42;
+ *     if (!ft_vec_push(&v, &n))
+ *         ...
+ *     printf("%d\n", *(int *)ft_vec_get(&v, 0));
+ *     ft_vec_free(&v);
+ *
+ * Items are copied in and out. If they own memory, free it before removing them. The functions
+ * that return bool return false, and change nothing, if there isn't enough memory or `at` is out
+ * of range. Pointers from ft_vec_get are only valid until the vector changes. */
+typedef struct s_vec {
+	void *data;
+	size_t len;
+	size_t cap;
+	size_t item_size;
+} t_vec;
+
+t_vec ft_vec_new(size_t item_size);
+bool ft_vec_push(t_vec *vec, const void *item);
+bool ft_vec_insert(t_vec *vec, size_t at, const void *item);
+/* these copy the item to `removed`, unless it's NULL */
+bool ft_vec_pop(t_vec *vec, void *removed);
+bool ft_vec_remove(t_vec *vec, size_t at, void *removed);
+/* NULL if `at` is out of range */
+void *ft_vec_get(const t_vec *vec, size_t at);
+bool ft_vec_reserve(t_vec *vec, size_t len);
+/* `compare` works as in qsort. Equal items may end up in any order */
+void ft_vec_sort(t_vec *vec, int (*compare)(const void *, const void *));
+void ft_vec_clear(t_vec *vec);
+void ft_vec_free(t_vec *vec);
+
 #endif
