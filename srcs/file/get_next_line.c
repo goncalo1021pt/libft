@@ -1,63 +1,46 @@
 #include "libft.h"
 
-#ifndef BUFFER_SIZE
-#define BUFFER_SIZE 4096
-#endif
-#define MAX_FD 16
+/* what was read from each file but not returned yet */
+typedef struct s_open {
+	t_reader reader;
+	struct s_open *next;
+} t_open;
 
-/* what was read from a file descriptor but not returned yet */
-typedef struct s_pending {
-	char data[BUFFER_SIZE];
-	size_t start;
-	size_t len;
-} t_pending;
+static t_open *find_or_add(t_open **list, int fd) {
+	t_open *file = *list;
 
-/* moves everything up to the first newline from pending to the end of line */
-static char *take(char *line, size_t *line_len, t_pending *pending) {
-	const char *from = pending->data + pending->start;
-	const char *newline = ft_memchr(from, '\n', pending->len);
-	size_t count = newline ? (size_t)(newline - from) + 1 : pending->len;
-	char *longer = ft_realloc(line, *line_len, *line_len + count + 1);
-
-	if (!longer) {
-		free(line);
+	while (file && file->reader.fd != fd)
+		file = file->next;
+	if (file)
+		return file;
+	file = malloc(sizeof(*file));
+	if (!file)
 		return NULL;
-	}
-	ft_memcpy(longer + *line_len, from, count);
-	*line_len += count;
-	longer[*line_len] = '\0';
-	pending->start += count;
-	pending->len -= count;
-	return longer;
+	file->reader = ft_reader_new(fd);
+	file->next = *list;
+	*list = file;
+	return file;
+}
+
+static void forget(t_open **list, t_open *file) {
+	while (*list != file)
+		list = &(*list)->next;
+	*list = file->next;
+	free(file);
 }
 
 // Returns the next line of fd with its newline (the last one may not have it), to be freed
-// It returns NULL at the end of the file or on error. Only file descriptors below 16 work
+// It returns NULL at the end of the file or on error
 char *get_next_line(int fd) {
-	static t_pending all[MAX_FD];
-	t_pending *pending;
-	char *line = NULL;
-	size_t line_len = 0;
+	static t_open *list;
+	t_str line = {0};
+	t_open *file = find_or_add(&list, fd);
 
-	if (fd < 0 || fd >= MAX_FD)
+	if (!file)
 		return NULL;
-	pending = &all[fd];
-	while (!line || line[line_len - 1] != '\n') {
-		if (pending->len == 0) {
-			ssize_t count = read(fd, pending->data, BUFFER_SIZE);
-
-			if (count < 0) {
-				free(line);
-				return NULL;
-			}
-			if (count == 0)
-				return line;
-			pending->start = 0;
-			pending->len = (size_t)count;
-		}
-		line = take(line, &line_len, pending);
-		if (!line)
-			return NULL;
-	}
-	return line;
+	if (ft_read_line(&file->reader, &line) == 1)
+		return ft_str_take(&line);
+	forget(&list, file);
+	ft_str_free(&line);
+	return NULL;
 }

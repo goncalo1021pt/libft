@@ -22,7 +22,8 @@ library has kept growing and no longer follows the 42 norm.
 | `srcs/number` | conversions: `ft_atoi`, `ft_itoa`, `ft_strtol`, `ft_strtoul`, ... |
 | `srcs/output` | writing to a file descriptor: `ft_putstr_fd`, `ft_putnbr_fd`, ... |
 | `srcs/printf` | `ft_printf`, `ft_dprintf`, `ft_snprintf`, `ft_asprintf`, ... (no floats) |
-| `srcs/file` | reading: `get_next_line` |
+| `srcs/utf8` | decoding, encoding, width on screen, moving by character |
+| `srcs/file` | reading by line or whole files: `get_next_line`, `ft_read_line`, `ft_read_file` |
 | `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
 | `srcs/containers` | `t_str` (growing text), `t_vec` (growing array), `t_map` (hash map), `t_dlist` (doubly linked list) |
 
