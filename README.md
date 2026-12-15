@@ -24,6 +24,7 @@ library has kept growing and no longer follows the 42 norm.
 | `srcs/printf` | `ft_printf`, `ft_dprintf`, `ft_snprintf`, `ft_asprintf`, ... (no floats) |
 | `srcs/file` | reading: `get_next_line` |
 | `srcs/list` | singly linked list: `ft_lstadd_back`, `ft_lstmap`, `ft_lstclear`, ... |
+| `srcs/containers` | `t_str`, text that grows, and `t_vec`, an array of any type that grows |
 
 ## Use
 
