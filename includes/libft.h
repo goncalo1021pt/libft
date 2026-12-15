@@ -36,22 +36,34 @@ void *ft_realloc(void *ptr, size_t old_size, size_t new_size);
 /* string */
 void ft_free_split(char **split);
 char **ft_split(char const *s, char c);
+bool ft_str_ends_with(const char *s, const char *suffix);
+bool ft_str_starts_with(const char *s, const char *prefix);
+int ft_strcasecmp(const char *s1, const char *s2);
 char *ft_strchr(const char *s, int c);
 int ft_strcmp(const char *s1, const char *s2);
 char *ft_strcpy(char *dest, const char *src);
+size_t ft_strcspn(const char *s, const char *reject);
 char *ft_strdup(const char *s);
 void ft_striteri(char *s, void (*f)(unsigned int, char *));
 char *ft_strjoin(char const *s1, char const *s2);
+char *ft_strjoin_all(char *const *strs, const char *separator);
 size_t ft_strlcat(char *dest, const char *src, size_t size);
 size_t ft_strlcpy(char *dest, const char *src, size_t size);
 size_t ft_strlen(const char *str);
 char *ft_strmapi(char const *s, char (*f)(unsigned int, char));
+int ft_strncasecmp(const char *s1, const char *s2, size_t n);
 char *ft_strncat(char *dest, const char *src, size_t n);
 int ft_strncmp(const char *s1, const char *s2, size_t n);
 char *ft_strncpy(char *dest, const char *src, size_t n);
+char *ft_strndup(const char *s, size_t n);
+size_t ft_strnlen(const char *s, size_t max);
 char *ft_strnstr(const char *str, const char *to_find, size_t len);
+char *ft_strpbrk(const char *s, const char *accept);
 char *ft_strrchr(const char *s, int c);
+char *ft_strreplace(const char *s, const char *old, const char *replacement);
 size_t ft_strspn(const char *s, const char *accept);
+char *ft_strstr(const char *s, const char *to_find);
+char *ft_strtok_r(char *str, const char *delim, char **save);
 char *ft_strtrim(char const *s1, char const *set);
 char *ft_substr(char const *s, unsigned int start, size_t len);
 
@@ -60,6 +72,8 @@ int ft_atoi(const char *nptr);
 long ft_atoi_long(const char *nptr);
 bool ft_is_valid_decimal(const char *str);
 char *ft_itoa(int n);
+long ft_strtol(const char *str, char **end, int base);
+unsigned long ft_strtoul(const char *str, char **end, int base);
 
 /* output: these return the number of bytes written, or -1 if a write failed */
 int ft_putchar_fd(char c, int fd);

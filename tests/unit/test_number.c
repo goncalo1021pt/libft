@@ -1,5 +1,6 @@
 #include "libft.h"
 #include "test.h"
+#include <errno.h>
 #include <stdio.h>
 
 static void test_atoi(void) {
@@ -66,9 +67,76 @@ static void test_itoa(void) {
 	CHECK(ft_itoa(42) == NULL);
 }
 
+/* every input in every base, comparing the value, where it stopped and errno */
+static void test_strtol_strtoul(void) {
+	const char *inputs[] = {"",
+	                        " ",
+	                        "-",
+	                        "+",
+	                        "0",
+	                        "-0",
+	                        "42",
+	                        " \t\n+42rest",
+	                        "-42",
+	                        "--1",
+	                        "- 1",
+	                        "010",
+	                        "089",
+	                        "0x",
+	                        "0xg",
+	                        "0x1F",
+	                        "-0X1fz",
+	                        "0b11",
+	                        "x1",
+	                        "zZ",
+	                        "9223372036854775807",
+	                        "9223372036854775808",
+	                        "-9223372036854775808",
+	                        "-9223372036854775809",
+	                        "18446744073709551615",
+	                        "18446744073709551616",
+	                        "-18446744073709551615",
+	                        "-18446744073709551616",
+	                        "99999999999999999999999abc",
+	                        "7fffffffffffffff",
+	                        "-8000000000000000",
+	                        "ffffffffffffffff",
+	                        "10000000000000000"};
+
+	for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); i++) {
+		for (int base = -1; base <= 37; base++) {
+			/* libc leaves end alone for an invalid base, ours always sets it */
+			const bool valid_base = base == 0 || (base >= 2 && base <= 36);
+			char *expected_end = NULL;
+			char *end = NULL;
+			int expected_errno;
+			long expected;
+			unsigned long expected_unsigned;
+
+			errno = 0;
+			expected = strtol(inputs[i], &expected_end, base);
+			expected_errno = errno;
+			errno = 0;
+			CHECK_INT(ft_strtol(inputs[i], &end, base), expected);
+			CHECK_INT(errno, expected_errno);
+			CHECK(end == (valid_base ? expected_end : inputs[i]));
+
+			errno = 0;
+			expected_unsigned = strtoul(inputs[i], &expected_end, base);
+			expected_errno = errno;
+			errno = 0;
+			CHECK(ft_strtoul(inputs[i], &end, base) == expected_unsigned);
+			CHECK_INT(errno, expected_errno);
+			CHECK(end == (valid_base ? expected_end : inputs[i]));
+		}
+	}
+	CHECK_INT(ft_strtol("12", NULL, 10), 12);
+}
+
 int main(void) {
 	RUN(test_atoi);
 	RUN(test_atoi_long);
+	RUN(test_strtol_strtoul);
 	RUN(test_is_valid_decimal);
 	RUN(test_itoa);
 	return test_report("number");
