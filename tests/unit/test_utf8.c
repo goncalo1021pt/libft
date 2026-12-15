@@ -62,6 +62,14 @@ static void test_rejects_everything_else(void) {
 				    ft_utf8_encode(code, again) != full || memcmp(bytes, again, (size_t)full) != 0;
 		}
 	}
+	for (int first = 0x80; first <= 0xff; first++) {
+		const char byte = (char)first;
+		const bool can_start = first >= 0xc2 && first <= 0xf4;
+		uint32_t code;
+
+		wrong +=
+		    ft_utf8_decode(&byte, 1, &code) != (can_start ? FT_UTF8_INCOMPLETE : FT_UTF8_INVALID);
+	}
 	CHECK_INT(wrong, 0);
 }
 
